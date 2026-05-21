@@ -1,0 +1,1033 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-sans); }
+
+  :root {
+    --yellow: #FFF3B0;
+    --yellow-d: #E6A817;
+    --sky: #B5D4F4;
+    --sky-d: #185FA5;
+    --mint: #C0DD97;
+    --mint-d: #3B6D11;
+    --coral: #F5C4B3;
+    --coral-d: #993C1D;
+    --purple: #CECBF6;
+    --purple-d: #3C3489;
+    --pink: #F4C0D1;
+    --pink-d: #72243E;
+    --amber: #FAC775;
+    --amber-d: #633806;
+  }
+
+  body { background: transparent; }
+
+  #app {
+    width: 100%;
+    min-height: 600px;
+    background: linear-gradient(180deg, #E6F1FB 0%, #EAF3DE 100%);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .screen { display: none; padding: 16px; }
+  .screen.active { display: block; }
+
+  /* HOME */
+  #home-screen {
+    background: linear-gradient(160deg, #B5D4F4 0%, #C0DD97 50%, #FAC775 100%);
+    min-height: 580px;
+    padding: 0;
+  }
+
+  .home-header {
+    text-align: center;
+    padding: 20px 16px 8px;
+  }
+
+  .home-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: #0C447C;
+    margin-bottom: 4px;
+  }
+
+  .home-sub {
+    font-size: 13px;
+    color: #185FA5;
+  }
+
+  .mascot-area {
+    text-align: center;
+    margin: 8px 0;
+    position: relative;
+  }
+
+  .mascot-robot {
+    font-size: 64px;
+    display: inline-block;
+    animation: bob 2s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .speech-bubble {
+    background: white;
+    border-radius: 16px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #185FA5;
+    display: inline-block;
+    margin-top: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    position: relative;
+  }
+
+  .speech-bubble::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 8px solid transparent;
+    border-bottom-color: white;
+    border-top: none;
+  }
+
+  .streak-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 16px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 12px;
+    padding: 8px 16px;
+  }
+
+  .streak-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #3C3489;
+  }
+
+  .map-label {
+    font-size: 16px;
+    font-weight: 500;
+    color: #0C447C;
+    text-align: center;
+    margin: 4px 0 8px;
+    padding: 0 16px;
+  }
+
+  .adventure-map {
+    padding: 0 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .map-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .unit-card {
+    border-radius: 16px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    border: 2.5px solid rgba(255,255,255,0.6);
+  }
+
+  .unit-card:active { transform: scale(0.96); }
+
+  .unit-card.locked { opacity: 0.55; cursor: default; }
+
+  .unit-emoji { font-size: 24px; margin-bottom: 4px; }
+  .unit-num { font-size: 10px; font-weight: 500; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.5px; }
+  .unit-title { font-size: 13px; font-weight: 500; margin-top: 1px; }
+  .unit-sound { font-size: 11px; opacity: 0.8; margin-top: 1px; }
+
+  .lock-badge {
+    position: absolute;
+    top: 6px; right: 8px;
+    font-size: 14px;
+  }
+
+  .stars-badge {
+    position: absolute;
+    top: 6px; right: 8px;
+    font-size: 11px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 8px;
+    padding: 1px 5px;
+    color: #BA7517;
+    font-weight: 500;
+  }
+
+  /* UNIT SCREEN */
+  #unit-screen { background: transparent; padding-bottom: 24px; }
+
+  .back-btn {
+    background: rgba(255,255,255,0.9);
+    border: none;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: #185FA5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .unit-hero {
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .unit-hero-emoji { font-size: 56px; margin-bottom: 8px; display: block; }
+  .unit-hero-unit { font-size: 12px; font-weight: 500; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
+  .unit-hero-title { font-size: 22px; font-weight: 500; margin: 4px 0; }
+  .unit-hero-sound { font-size: 16px; opacity: 0.9; }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin: 16px 0 10px;
+  }
+
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .vocab-card {
+    background: white;
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .vocab-card:active { transform: scale(0.95); }
+  .vocab-card.playing { border-color: #378ADD; background: #E6F1FB; }
+
+  .vocab-emoji { font-size: 36px; margin-bottom: 6px; }
+  .vocab-word { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .vocab-sound { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .activity-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .activity-btn {
+    background: white;
+    border: none;
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: transform 0.12s;
+    width: 100%;
+  }
+
+  .activity-btn:active { transform: scale(0.97); }
+
+  .activity-icon {
+    font-size: 28px;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .activity-info { text-align: left; }
+  .activity-name { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .activity-desc { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .activity-arrow { margin-left: auto; font-size: 18px; color: var(--color-text-secondary); }
+
+  /* SPEAKING SCREEN */
+  #speaking-screen {
+    min-height: 580px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+
+  .speaking-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .progress-bar-wrap {
+    flex: 1;
+    height: 10px;
+    background: rgba(0,0,0,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #378ADD, #1D9E75);
+    border-radius: 99px;
+    transition: width 0.4s;
+  }
+
+  .speaking-mascot { font-size: 56px; margin: 8px 0 4px; animation: bob 2s ease-in-out infinite; }
+
+  .prompt-bubble {
+    background: white;
+    border-radius: 20px;
+    padding: 16px 20px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    max-width: 320px;
+    width: 100%;
+  }
+
+  .prompt-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .prompt-text { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+
+  .word-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .word-chip {
+    background: white;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #185FA5;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.12s;
+    border: 2px solid transparent;
+  }
+
+  .word-chip:active { transform: scale(0.95); }
+  .word-chip.selected { border-color: #378ADD; background: #E6F1FB; }
+
+  .mic-area { text-align: center; margin-bottom: 16px; }
+
+  .mic-btn {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    margin: 0 auto 10px;
+    position: relative;
+  }
+
+  .mic-btn.idle { background: linear-gradient(135deg, #378ADD, #185FA5); box-shadow: 0 4px 16px rgba(55,138,221,0.4); }
+  .mic-btn.recording {
+    background: linear-gradient(135deg, #E24B4A, #A32D2D);
+    box-shadow: 0 4px 20px rgba(226,75,74,0.5);
+    animation: pulse-mic 1s ease-in-out infinite;
+  }
+  .mic-btn.success { background: linear-gradient(135deg, #1D9E75, #3B6D11); box-shadow: 0 4px 16px rgba(29,158,117,0.4); }
+
+  @keyframes pulse-mic {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .mic-label { font-size: 13px; color: var(--color-text-secondary); }
+
+  .score-card {
+    background: white;
+    border-radius: 20px;
+    padding: 16px 24px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 320px;
+    display: none;
+  }
+
+  .score-card.visible { display: block; }
+
+  .score-stars { font-size: 28px; margin-bottom: 8px; }
+  .score-label { font-size: 13px; color: var(--color-text-secondary); }
+  .score-num { font-size: 32px; font-weight: 500; color: #1D9E75; }
+  .score-msg { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+
+  .next-btn {
+    margin-top: 12px;
+    background: linear-gradient(135deg, #378ADD, #185FA5);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 12px 32px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 4px 14px rgba(55,138,221,0.35);
+  }
+
+  /* GAME SCREEN */
+  #game-screen {
+    min-height: 580px;
+    padding: 16px;
+    background: linear-gradient(160deg, #FAEEDA 0%, #FAC775 100%);
+  }
+
+  .game-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .game-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: #412402;
+  }
+
+  .game-score {
+    margin-left: auto;
+    background: rgba(255,255,255,0.8);
+    border-radius: 12px;
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #633806;
+  }
+
+  .balloon-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-height: 300px;
+  }
+
+  .balloon-prompt {
+    background: white;
+    border-radius: 16px;
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: #412402;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 8px;
+    width: 100%;
+  }
+
+  .balloons-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .balloon {
+    width: 90px;
+    height: 110px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-size: 13px;
+    font-weight: 500;
+    position: relative;
+    border: none;
+  }
+
+  .balloon:active { transform: scale(0.9); }
+
+  .balloon.popped {
+    animation: pop 0.3s ease-out forwards;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.6; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+
+  .balloon-word { font-size: 13px; font-weight: 500; }
+  .balloon-emoji { font-size: 22px; margin-bottom: 2px; }
+
+  .game-feedback {
+    font-size: 20px;
+    font-weight: 500;
+    text-align: center;
+    min-height: 32px;
+    margin-top: 8px;
+  }
+
+  /* REWARD SCREEN */
+  #reward-screen {
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(160deg, #CECBF6 0%, #B5D4F4 100%);
+    text-align: center;
+  }
+
+  .reward-emoji { font-size: 80px; margin-bottom: 16px; animation: reward-bounce 0.5s ease-out; }
+  @keyframes reward-bounce {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .reward-title { font-size: 28px; font-weight: 500; color: #26215C; margin-bottom: 8px; }
+  .reward-sub { font-size: 16px; color: #3C3489; margin-bottom: 20px; }
+
+  .xp-badge {
+    background: white;
+    border-radius: 20px;
+    padding: 16px 32px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+
+  .xp-num { font-size: 36px; font-weight: 500; color: #3C3489; }
+  .xp-label { font-size: 14px; color: #534AB7; }
+
+  .badges-row { display: flex; gap: 12px; margin-bottom: 24px; font-size: 32px; }
+
+  .home-btn {
+    background: #534AB7;
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 14px 36px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(83,74,183,0.4);
+  }
+
+  /* CONFETTI */
+  .confetti-container {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    pointer-events: none;
+    height: 200px;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: fall linear forwards;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(200px) rotate(720deg); opacity: 0; }
+  }
+
+  /* NAV BAR */
+  .nav-bar {
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 8px 6px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    border-top: 0.5px solid rgba(0,0,0,0.08);
+    position: sticky;
+    bottom: 0;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    transition: background 0.12s;
+  }
+
+  .nav-item.active { background: #E6F1FB; }
+  .nav-item .nav-emoji { font-size: 22px; }
+  .nav-label { font-size: 10px; color: var(--color-text-secondary); font-weight: 500; }
+  .nav-item.active .nav-label { color: #185FA5; }
+
+</style>
+
+<div id="app" aria-label="AI Speaking App for Kids">
+  <div id="home-screen" class="screen active">
+    <div class="home-header">
+      <div class="home-title">🌟 SpeakKids</div>
+      <div class="home-sub">Global Success Grade 1</div>
+    </div>
+
+    <div class="mascot-area">
+      <div class="mascot-robot">🤖</div>
+      <div class="speech-bubble">Let's learn English today!</div>
+    </div>
+
+    <div class="streak-bar">
+      <div class="streak-item">🔥 5 day streak</div>
+      <div class="streak-item">⭐ 240 XP</div>
+      <div class="streak-item">🏆 3 badges</div>
+    </div>
+
+    <div class="map-label">🗺️ Adventure Map</div>
+
+    <div class="adventure-map" id="unit-map"></div>
+  </div>
+
+  <div id="unit-screen" class="screen">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div id="unit-content"></div>
+  </div>
+
+  <div id="speaking-screen" class="screen" style="background: linear-gradient(160deg, #E6F1FB 0%, #EAF3DE 100%);">
+    <div class="speaking-top" style="width:100%">
+      <button class="back-btn" onclick="goBackFromSpeaking()" style="margin:0; padding: 6px 12px; font-size:12px;">← Back</button>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="speak-progress" style="width: 0%"></div>
+      </div>
+      <span style="font-size:13px; color:var(--color-text-secondary); min-width:40px; text-align:right" id="speak-counter">0/4</span>
+    </div>
+
+    <div class="speaking-mascot">🤖</div>
+
+    <div class="prompt-bubble">
+      <div class="prompt-label">Say it out loud:</div>
+      <div class="prompt-text" id="speak-prompt">I can see a monkey.</div>
+    </div>
+
+    <div class="word-chips" id="word-chips"></div>
+
+    <div class="mic-area">
+      <button class="mic-btn idle" id="mic-btn" onclick="toggleRecording()">🎤</button>
+      <div class="mic-label" id="mic-label">Tap to speak</div>
+    </div>
+
+    <div class="score-card" id="score-card">
+      <div class="score-stars" id="score-stars">⭐⭐⭐</div>
+      <div class="score-label">Pronunciation score</div>
+      <div class="score-num" id="score-num">92%</div>
+      <div class="score-msg" id="score-msg">Amazing! Great pronunciation! 🎉</div>
+      <button class="next-btn" onclick="nextPrompt()">Next →</button>
+    </div>
+  </div>
+
+  <div id="game-screen" class="screen">
+    <div class="game-header">
+      <button class="back-btn" onclick="showScreen('unit')" style="margin:0; padding:6px 12px; font-size:12px; background: rgba(255,255,255,0.8);">← Back</button>
+      <span class="game-title">🎈 Balloon Pop</span>
+      <span class="game-score" id="game-score-display">Score: 0</span>
+    </div>
+    <div class="balloon-area">
+      <div class="balloon-prompt" id="balloon-prompt">Tap the balloon with: <strong id="target-word">monkey</strong></div>
+      <div class="balloons-row" id="balloons-row"></div>
+      <div class="game-feedback" id="game-feedback"></div>
+    </div>
+    <div style="margin-top: 20px; text-align: center;">
+      <div style="font-size: 13px; color: #633806; margin-bottom: 8px;">Round <span id="game-round">1</span> of 5</div>
+      <div style="height: 10px; background: rgba(255,255,255,0.5); border-radius: 99px; overflow: hidden;">
+        <div id="game-progress" style="height:100%; background: #BA7517; border-radius: 99px; transition: width 0.3s; width: 20%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reward-screen" class="screen">
+    <div class="confetti-container" id="confetti"></div>
+    <div class="reward-emoji" id="reward-emoji">🎉</div>
+    <div class="reward-title" id="reward-title">Amazing job!</div>
+    <div class="reward-sub" id="reward-sub">You completed Unit 10 - Zoo!</div>
+    <div class="xp-badge">
+      <div class="xp-num" id="reward-xp">+50 XP</div>
+      <div class="xp-label">Experience Points</div>
+    </div>
+    <div class="badges-row">
+      <span>🥇</span><span>🎤</span><span>⭐</span>
+    </div>
+    <button class="home-btn" onclick="showScreen('home')">🏠 Back to Map</button>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-item active" id="nav-home" onclick="navTo('home')">
+      <span class="nav-emoji">🏠</span><span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" id="nav-speak" onclick="navTo('speaking')">
+      <span class="nav-emoji">🎤</span><span class="nav-label">Speak</span>
+    </button>
+    <button class="nav-item" id="nav-game" onclick="navTo('game')">
+      <span class="nav-emoji">🎮</span><span class="nav-label">Games</span>
+    </button>
+    <button class="nav-item" id="nav-reward" onclick="navTo('reward')">
+      <span class="nav-emoji">🏆</span><span class="nav-label">Rewards</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const UNITS = [
+  { id:1,  emoji:'🎂', title:'Birthday',   sound:'/b/', vocab:['ball','bike','balloon','book'],         vocabEmoji:['🏀','🚲','🎈','📚'],           color:'#F5C4B3', textColor:'#993C1D', unlocked:true,  stars:3 },
+  { id:2,  emoji:'📚', title:'Classroom',  sound:'/k/', vocab:['cat','cup','cake','coat'],              vocabEmoji:['🐱','☕','🎂','🧥'],           color:'#B5D4F4', textColor:'#0C447C', unlocked:true,  stars:2 },
+  { id:3,  emoji:'🛝', title:'Playground', sound:'/d/', vocab:['dog','duck','door','desk'],             vocabEmoji:['🐶','🦆','🚪','🖥️'],         color:'#C0DD97', textColor:'#27500A', unlocked:true,  stars:1 },
+  { id:4,  emoji:'🌾', title:'Countryside',sound:'/e/', vocab:['elephant','egg','elbow','envelope'],   vocabEmoji:['🐘','🥚','💪','✉️'],           color:'#FAC775', textColor:'#412402', unlocked:true,  stars:0 },
+  { id:5,  emoji:'🍽️',title:'Dinner',     sound:'/ɪ/', vocab:['fish','milk','igloo','insect'],        vocabEmoji:['🐟','🥛','🏔️','🐛'],          color:'#F4C0D1', textColor:'#72243E', unlocked:false, stars:0 },
+  { id:6,  emoji:'✏️', title:'Classroom',  sound:'/p/', vocab:['pen','pencil','purple','pink'],        vocabEmoji:['🖊️','✏️','💜','🩷'],           color:'#CECBF6', textColor:'#26215C', unlocked:false, stars:0 },
+  { id:7,  emoji:'🌻', title:'Garden',     sound:'/g/', vocab:['goat','gate','green','grapes'],        vocabEmoji:['🐐','🚪','💚','🍇'],           color:'#9FE1CB', textColor:'#04342C', unlocked:false, stars:0 },
+  { id:8,  emoji:'🌳', title:'Park',       sound:'/h/', vocab:['hair','hand','horse','hat'],           vocabEmoji:['💇','🖐️','🐴','🎩'],          color:'#FAC775', textColor:'#412402', unlocked:false, stars:0 },
+  { id:9,  emoji:'🛒', title:'Shop',       sound:'/ɒ/', vocab:['lock','clock','box','fox'],            vocabEmoji:['🔒','🕐','📦','🦊'],           color:'#F5C4B3', textColor:'#993C1D', unlocked:false, stars:0 },
+  { id:10, emoji:'🦁', title:'Zoo',        sound:'/m/', vocab:['monkey','mouse','mango','moon'],       vocabEmoji:['🐵','🐭','🥭','🌙'],           color:'#C0DD97', textColor:'#27500A', unlocked:false, stars:0 },
+  { id:11, emoji:'🚌', title:'Bus Stop',   sound:'/ʌ/', vocab:['bus','truck','umbrella','uncle'],      vocabEmoji:['🚌','🚛','☂️','👨'],           color:'#B5D4F4', textColor:'#0C447C', unlocked:false, stars:0 },
+  { id:12, emoji:'🏞️',title:'Lake',       sound:'/l/', vocab:['lake','lemon','lion','lamp'],          vocabEmoji:['🏞️','🍋','🦁','💡'],          color:'#CECBF6', textColor:'#26215C', unlocked:false, stars:0 },
+  { id:13, emoji:'🍜', title:'Canteen',    sound:'/n/', vocab:['noodles','nuts','nose','night'],       vocabEmoji:['🍜','🥜','👃','🌙'],           color:'#9FE1CB', textColor:'#04342C', unlocked:false, stars:0 },
+  { id:14, emoji:'🧸', title:'Toy Shop',   sound:'/t/', vocab:['tiger','turtle','toy','top'],         vocabEmoji:['🐯','🐢','🧸','🌀'],           color:'#FAC775', textColor:'#412402', unlocked:false, stars:0 },
+  { id:15, emoji:'⚽', title:'Football',   sound:'/f/', vocab:['face','football','frog','fan'],        vocabEmoji:['😊','⚽','🐸','💨'],           color:'#F4C0D1', textColor:'#72243E', unlocked:false, stars:0 },
+  { id:16, emoji:'🏠', title:'Home',       sound:'/w/', vocab:['water','window','wolf','watch'],       vocabEmoji:['💧','🪟','🐺','⌚'],           color:'#B5D4F4', textColor:'#0C447C', unlocked:false, stars:0 }
+];
+
+let currentUnit = null;
+let speakPrompts = [];
+let speakIdx = 0;
+let isRecording = false;
+let recordTimer = null;
+let gameScore = 0;
+let gameRound = 0;
+let gameData = [];
+
+function buildMap() {
+  const map = document.getElementById('unit-map');
+  map.innerHTML = '';
+  for (let i = 0; i < UNITS.length; i += 2) {
+    const row = document.createElement('div');
+    row.className = 'map-row';
+    [UNITS[i], UNITS[i+1]].forEach(u => {
+      if (!u) return;
+      const card = document.createElement('div');
+      card.className = 'unit-card' + (u.unlocked ? '' : ' locked');
+      card.style.background = u.color;
+      card.innerHTML = `
+        <div class="unit-emoji">${u.emoji}</div>
+        <div class="unit-num" style="color:${u.textColor}">Unit ${u.id}</div>
+        <div class="unit-title" style="color:${u.textColor}">${u.title}</div>
+        <div class="unit-sound" style="color:${u.textColor}">Sound: ${u.sound}</div>
+        ${u.unlocked
+          ? `<div class="stars-badge">${'⭐'.repeat(u.stars)}${'☆'.repeat(3-u.stars)}</div>`
+          : '<div class="lock-badge">🔒</div>'}
+      `;
+      if (u.unlocked) card.onclick = () => openUnit(u.id);
+      row.appendChild(card);
+    });
+    map.appendChild(row);
+  }
+}
+
+function openUnit(id) {
+  currentUnit = UNITS.find(u => u.id === id);
+  const screen = document.getElementById('unit-content');
+  screen.innerHTML = `
+    <div class="unit-hero" style="background:${currentUnit.color}">
+      <span class="unit-hero-emoji">${currentUnit.emoji}</span>
+      <div class="unit-hero-unit" style="color:${currentUnit.textColor}">Unit ${currentUnit.id}</div>
+      <div class="unit-hero-title" style="color:${currentUnit.textColor}">${currentUnit.title}</div>
+      <div class="unit-hero-sound" style="color:${currentUnit.textColor}">Sound: ${currentUnit.sound}</div>
+    </div>
+
+    <div class="section-title">📖 Vocabulary</div>
+    <div class="vocab-grid" id="vocab-grid">${currentUnit.vocab.map((w,i)=>`
+      <div class="vocab-card" onclick="playWord('${w}',${i})" id="vc-${i}">
+        <div class="vocab-emoji">${currentUnit.vocabEmoji[i]}</div>
+        <div class="vocab-word">${w}</div>
+        <div class="vocab-sound">${currentUnit.sound}</div>
+      </div>`).join('')}
+    </div>
+
+    <div class="section-title">🎮 Activities</div>
+    <div class="activity-list">
+      <button class="activity-btn" onclick="startSpeaking()">
+        <div class="activity-icon" style="background:#E6F1FB; font-size:26px">🎤</div>
+        <div class="activity-info">
+          <div class="activity-name">Speaking Practice</div>
+          <div class="activity-desc">Say sentences with the robot</div>
+        </div>
+        <div class="activity-arrow">›</div>
+      </button>
+      <button class="activity-btn" onclick="startGame()">
+        <div class="activity-icon" style="background:#FAEEDA; font-size:26px">🎈</div>
+        <div class="activity-info">
+          <div class="activity-name">Balloon Pop Game</div>
+          <div class="activity-desc">Pop the correct balloon!</div>
+        </div>
+        <div class="activity-arrow">›</div>
+      </button>
+      <button class="activity-btn" onclick="showReward()">
+        <div class="activity-icon" style="background:#EAF3DE; font-size:26px">🏆</div>
+        <div class="activity-info">
+          <div class="activity-name">Unit Complete!</div>
+          <div class="activity-desc">Claim your reward</div>
+        </div>
+        <div class="activity-arrow">›</div>
+      </button>
+    </div>
+  `;
+  showScreen('unit');
+}
+
+function playWord(word, idx) {
+  const card = document.getElementById('vc-'+idx);
+  if (!card) return;
+  card.classList.add('playing');
+  const utterance = new SpeechSynthesisUtterance(word);
+  utterance.rate = 0.8;
+  utterance.lang = 'en-US';
+  speechSynthesis.speak(utterance);
+  setTimeout(() => card.classList.remove('playing'), 1200);
+}
+
+function startSpeaking() {
+  if (!currentUnit) return;
+  speakPrompts = currentUnit.vocab.map(w => `I can see a ${w}.`);
+  speakIdx = 0;
+  loadPrompt();
+  showScreen('speaking');
+}
+
+function loadPrompt() {
+  const p = speakPrompts[speakIdx];
+  document.getElementById('speak-prompt').textContent = p;
+  document.getElementById('speak-counter').textContent = `${speakIdx}/${speakPrompts.length}`;
+  document.getElementById('speak-progress').style.width = (speakIdx / speakPrompts.length * 100) + '%';
+  document.getElementById('score-card').classList.remove('visible');
+  document.getElementById('mic-btn').className = 'mic-btn idle';
+  document.getElementById('mic-btn').textContent = '🎤';
+  document.getElementById('mic-label').textContent = 'Tap to speak';
+
+  const chips = document.getElementById('word-chips');
+  chips.innerHTML = currentUnit.vocab.map(w =>
+    `<div class="word-chip" onclick="sayWord('${w}')">${w}</div>`
+  ).join('');
+}
+
+function sayWord(word) {
+  const utterance = new SpeechSynthesisUtterance(word);
+  utterance.rate = 0.75;
+  utterance.lang = 'en-US';
+  speechSynthesis.speak(utterance);
+}
+
+function toggleRecording() {
+  if (isRecording) return;
+  isRecording = true;
+  const btn = document.getElementById('mic-btn');
+  btn.className = 'mic-btn recording';
+  btn.textContent = '⏹️';
+  document.getElementById('mic-label').textContent = 'Listening... 🎙️';
+
+  recordTimer = setTimeout(() => {
+    isRecording = false;
+    btn.className = 'mic-btn success';
+    btn.textContent = '✅';
+    document.getElementById('mic-label').textContent = 'Great!';
+    showScore();
+  }, 2000);
+}
+
+function showScore() {
+  const scores = [88, 91, 95, 78, 100, 85, 93];
+  const score = scores[Math.floor(Math.random() * scores.length)];
+  const msgs = {
+    100: 'Perfect! You are a star! 🌟', 
+    90: 'Amazing pronunciation! 🎉',
+    80: 'Very good! Keep it up! 👍',
+    70: 'Good job! Try once more? 😊'
+  };
+  const bracket = score >= 90 ? 90 : score >= 80 ? 80 : 70;
+  const stars = score >= 90 ? '⭐⭐⭐' : score >= 80 ? '⭐⭐☆' : '⭐☆☆';
+
+  document.getElementById('score-stars').textContent = stars;
+  document.getElementById('score-num').textContent = score + '%';
+  document.getElementById('score-msg').textContent = msgs[bracket];
+  document.getElementById('score-card').classList.add('visible');
+}
+
+function nextPrompt() {
+  speakIdx++;
+  if (speakIdx >= speakPrompts.length) {
+    showReward();
+  } else {
+    loadPrompt();
+  }
+}
+
+function goBackFromSpeaking() {
+  clearTimeout(recordTimer);
+  isRecording = false;
+  showScreen('unit');
+}
+
+function startGame() {
+  if (!currentUnit) return;
+  gameScore = 0;
+  gameRound = 0;
+  gameData = [...currentUnit.vocab];
+  document.getElementById('game-score-display').textContent = 'Score: 0';
+  loadBalloonRound();
+  showScreen('game');
+}
+
+function loadBalloonRound() {
+  if (gameRound >= 5) { showReward(); return; }
+  gameRound++;
+  document.getElementById('game-round').textContent = gameRound;
+  document.getElementById('game-progress').style.width = (gameRound / 5 * 100) + '%';
+  document.getElementById('game-feedback').textContent = '';
+
+  const idx = Math.floor(Math.random() * gameData.length);
+  const target = gameData[idx];
+  document.getElementById('target-word').textContent = target;
+
+  const pool = [...currentUnit.vocab].sort(() => Math.random() - 0.5).slice(0, 3);
+  if (!pool.includes(target)) { pool[0] = target; }
+  pool.sort(() => Math.random() - 0.5);
+
+  const colors = ['#F5C4B3','#B5D4F4','#C0DD97','#FAC775','#F4C0D1','#CECBF6'];
+  const tColors = ['#993C1D','#0C447C','#27500A','#412402','#72243E','#26215C'];
+  const row = document.getElementById('balloons-row');
+  row.innerHTML = pool.map((w, i) => {
+    const ci = i % colors.length;
+    const eidx = currentUnit.vocab.indexOf(w);
+    const em = eidx >= 0 ? currentUnit.vocabEmoji[eidx] : '❓';
+    return `<button class="balloon" style="background:${colors[ci]};color:${tColors[ci]}" onclick="popBalloon(this,'${w}','${target}')">
+      <span class="balloon-emoji">${em}</span>
+      <span class="balloon-word">${w}</span>
+    </button>`;
+  }).join('');
+}
+
+function popBalloon(el, word, target) {
+  el.classList.add('popped');
+  const fb = document.getElementById('game-feedback');
+  if (word === target) {
+    gameScore += 10;
+    document.getElementById('game-score-display').textContent = 'Score: ' + gameScore;
+    fb.textContent = '✅ Correct! +10 points!';
+    fb.style.color = '#1D9E75';
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.8;
+    speechSynthesis.speak(utterance);
+    setTimeout(loadBalloonRound, 1200);
+  } else {
+    fb.textContent = '❌ Try again!';
+    fb.style.color = '#E24B4A';
+    el.classList.remove('popped');
+  }
+}
+
+function showReward() {
+  const u = currentUnit || UNITS[0];
+  document.getElementById('reward-title').textContent = '🎉 Amazing Job!';
+  document.getElementById('reward-sub').textContent = `You completed Unit ${u.id} - ${u.title}!`;
+  const xp = 30 + Math.floor(Math.random() * 30);
+  document.getElementById('reward-xp').textContent = `+${xp} XP`;
+  spawnConfetti();
+  showScreen('reward');
+}
+
+function spawnConfetti() {
+  const container = document.getElementById('confetti');
+  container.innerHTML = '';
+  const colors = ['#F5C4B3','#B5D4F4','#C0DD97','#FAC775','#F4C0D1','#CECBF6'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (0.8 + Math.random() * 1) + 's';
+    p.style.animationDelay = (Math.random() * 0.5) + 's';
+    p.style.width = (8 + Math.floor(Math.random() * 8)) + 'px';
+    p.style.height = (8 + Math.floor(Math.random() * 8)) + 'px';
+    container.appendChild(p);
+  }
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(name + '-screen').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+}
+
+function navTo(screen) {
+  if (screen === 'speaking') {
+    if (currentUnit) startSpeaking();
+    else { currentUnit = UNITS.find(u => u.unlocked); startSpeaking(); }
+    return;
+  }
+  if (screen === 'game') {
+    if (currentUnit) startGame();
+    else { currentUnit = UNITS.find(u => u.unlocked); startGame(); }
+    return;
+  }
+  if (screen === 'reward') { showReward(); return; }
+  showScreen(screen);
+}
+
+buildMap();
+</script>
